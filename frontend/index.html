@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPL Predict AI — Match Score, Wickets & Performance Intelligence</title>
+  <meta name="description" content="AI-powered Machine Learning prediction engine for IPL match scores, live win probability, wicket projections, player fantasy stats, and Monte Carlo match simulations.">
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏏</text></svg>">
+  
+  <!-- Stylesheets & Fonts -->
+  <link rel="stylesheet" href="/static/css/style.css">
+  
+  <!-- Chart.js for Cricket Analytics Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Application Header -->
+    <header class="app-header">
+      <div class="brand-badge-wrapper">
+        <div class="brand-logo">🏏</div>
+        <div class="brand-titles">
+          <h1>IPL PREDICT AI</h1>
+          <p>Machine Learning Match Score, Wickets, Win Probability & Player Analytics</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="status-pill">
+          <span class="live-dot"></span>
+          <span>ML MODELS ONLINE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs-container" aria-label="Main Navigation">
+      <button class="nav-tab active" data-tab="tab-live" id="tab-btn-live">
+        <span class="tab-icon">⚡</span> Live In-Play Predictor
+      </button>
+      <button class="nav-tab" data-tab="tab-prematch" id="tab-btn-prematch">
+        <span class="tab-icon">🏆</span> Pre-Match Win & Par Score
+      </button>
+      <button class="nav-tab" data-tab="tab-player" id="tab-btn-player">
+        <span class="tab-icon">🌟</span> Player Performance & Fantasy
+      </button>
+      <button class="nav-tab" data-tab="tab-h2h" id="tab-btn-h2h">
+        <span class="tab-icon">⚔️</span> Batter vs Bowler H2H
+      </button>
+      <button class="nav-tab" data-tab="tab-simulator" id="tab-btn-simulator">
+        <span class="tab-icon">🎲</span> Monte Carlo Simulator
+      </button>
+      <button class="nav-tab" data-tab="tab-venues" id="tab-btn-venues">
+        <span class="tab-icon">🏟️</span> Stadium Pitch Reports
+      </button>
+    </nav>
+
+    <!-- TAB 1: LIVE IN-PLAY MATCH PREDICTOR -->
+    <section id="tab-live" class="tab-pane active">
+      <div class="grid-2">
+        
+        <!-- Controls Column -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><span>⚡</span> Live Match Inputs</h2>
+              <p class="card-subtitle">Adjust match situation in real time</p>
+            </div>
+          </div>
+
+          <!-- Innings Segment -->
+          <div class="segment-control">
+            <button class="segment-btn active" id="btn-inn-1">1st Innings (Setting Target)</button>
+            <button class="segment-btn" id="btn-inn-2">2nd Innings (Chasing)</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="live-batting-team">Batting Team</label>
+            <select class="form-select" id="live-batting-team"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="live-bowling-team">Bowling Team</label>
+            <select class="form-select" id="live-bowling-team"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="live-venue">Stadium Venue</label>
+            <select class="form-select" id="live-venue"></select>
+          </div>
+
+          <!-- Sliders -->
+          <div class="form-group">
+            <div class="form-label">
+              <span>Overs Completed</span>
+              <span class="label-val" id="val-overs">10.0</span>
+            </div>
+            <div class="range-slider-wrapper">
+              <input type="range" class="range-slider" id="slider-overs" min="0.1" max="19.5" step="0.1" value="10.0">
+              <div class="range-marks">
+                <span>0.1 (PP Start)</span>
+                <span>6.0 (PP End)</span>
+                <span>15.0 (Death Start)</span>
+                <span>19.5</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Current Score</span>
+              <span class="label-val" id="val-score">85</span>
+            </div>
+            <div class="range-slider-wrapper">
+              <input type="range" class="range-slider" id="slider-score" min="0" max="260" step="1" value="85">
+              <div class="range-marks">
+                <span>0</span>
+                <span>100</span>
+                <span>180</span>
+                <span>260+</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>Wickets Lost</span>
+              <span class="label-val" id="val-wickets">2</span>
+            </div>
+            <div class="range-slider-wrapper">
+              <input type="range" class="range-slider" id="slider-wickets" min="0" max="9" step="1" value="2">
+              <div class="range-marks">
+                <span>0 (Full Lineup)</span>
+                <span>3</span>
+                <span>6</span>
+                <span>9</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Last 5 overs momentum -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <div class="form-label">
+                <span>Runs (Last 5 Ov)</span>
+                <span class="label-val" id="val-runs-last5">42</span>
+              </div>
+              <input type="range" class="range-slider" id="slider-runs-last5" min="10" max="90" step="1" value="42">
+            </div>
+
+            <div class="form-group">
+              <div class="form-label">
+                <span>Wkts (Last 5 Ov)</span>
+                <span class="label-val" id="val-wickets-last5">1</span>
+              </div>
+              <input type="range" class="range-slider" id="slider-wickets-last5" min="0" max="5" step="1" value="1">
+            </div>
+          </div>
+
+          <!-- Target (visible only when 2nd innings) -->
+          <div class="form-group" id="target-form-group" style="display: none;">
+            <div class="form-label">
+              <span>Target to Chase</span>
+              <span class="label-val" id="val-target">185</span>
+            </div>
+            <div class="range-slider-wrapper">
+              <input type="range" class="range-slider" id="slider-target" min="110" max="270" step="1" value="185">
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Real-Time Prediction Output Column -->
+        <div>
+          
+          <!-- Hero Metric Grid -->
+          <div class="hero-metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">Projected Final Score</div>
+              <div class="metric-value" id="metric-projected-score">188</div>
+              <div class="metric-sub" id="metric-score-range">Range: 178 - 198</div>
+            </div>
+
+            <div class="metric-box gold">
+              <div class="metric-label">Current Run Rate (CRR)</div>
+              <div class="metric-value" id="metric-crr">8.50</div>
+              <div class="metric-sub" id="metric-projected-rr">Proj RR: 9.40</div>
+            </div>
+
+            <div class="metric-box magenta">
+              <div class="metric-label">Required Run Rate (RRR)</div>
+              <div class="metric-value" id="metric-rrr">—</div>
+              <div class="metric-sub" id="metric-rrr-sub">1st Innings in progress</div>
+            </div>
+          </div>
+
+          <!-- Live Win Probability Dual Bar -->
+          <div class="glass-card" style="margin-bottom: 20px;">
+            <div class="card-header" style="margin-bottom: 12px;">
+              <h3 class="card-title"><span>🎯</span> Live Win Probability</h3>
+              <span class="status-pill" style="font-size: 11px;">ML Calibrated</span>
+            </div>
+
+            <div class="win-prob-teams">
+              <div class="team-badge-flex">
+                <span class="team-dot" style="background: var(--accent-cyan);"></span>
+                <span id="win-prob-team1-name" style="font-weight: 700;">Batting Team</span>
+              </div>
+              <div class="team-badge-flex">
+                <span id="win-prob-team2-name" style="font-weight: 700;">Bowling Team</span>
+                <span class="team-dot" style="background: var(--accent-gold);"></span>
+              </div>
+            </div>
+
+            <div class="win-prob-teams" style="margin-bottom: 8px;">
+              <span class="team-prob-pct" id="win-prob-team1-pct" style="color: var(--accent-cyan);">55.0%</span>
+              <span class="team-prob-pct" id="win-prob-team2-pct" style="color: var(--accent-gold);">45.0%</span>
+            </div>
+
+            <div class="dual-progress-bar">
+              <div class="bar-team-1" id="bar-team1" style="width: 55%;"></div>
+              <div class="bar-team-2" id="bar-team2" style="width: 45%;"></div>
+            </div>
+
+            <!-- Win Curve Chart -->
+            <div class="chart-wrapper" style="height: 180px; margin-top: 18px;">
+              <canvas id="winProbChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Phase Breakdown & Wicket Risk -->
+          <div class="grid-2" style="gap: 16px;">
+            <div class="glass-card">
+              <h3 class="card-title" style="font-size: 14px;"><span>📊</span> Phase Score Breakdown</h3>
+              <div class="phase-cards-grid">
+                <div class="phase-card">
+                  <div class="phase-title">Powerplay</div>
+                  <div class="phase-runs" id="phase-pp-runs">52 R</div>
+                  <div class="phase-overs">Overs 1-6</div>
+                </div>
+                <div class="phase-card">
+                  <div class="phase-title">Middle</div>
+                  <div class="phase-runs" id="phase-mid-runs">78 R</div>
+                  <div class="phase-overs">Overs 7-15</div>
+                </div>
+                <div class="phase-card">
+                  <div class="phase-title">Death</div>
+                  <div class="phase-runs" id="phase-death-runs">58 R</div>
+                  <div class="phase-overs">Overs 16-20</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <h3 class="card-title" style="font-size: 14px;"><span>🛡️</span> Wicket Hazard Forecast</h3>
+              <div style="margin-top: 12px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span style="font-size: 13px; color: var(--text-secondary);">Projected Final Wickets:</span>
+                  <span id="wicket-projected-final" class="highlight" style="font-size: 15px; font-family: var(--font-mono); font-weight: 700; color: #fff;">6 Wkts</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span style="font-size: 13px; color: var(--text-secondary);">Wicket Risk in Next 2 Overs:</span>
+                  <span id="wicket-hazard-pct" style="font-size: 15px; font-family: var(--font-mono); font-weight: 700; color: var(--accent-red);">48.2%</span>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px; line-height: 1.4;">
+                  Calculated dynamically from bowler fatigue, pitch pace/spin split & phase multiplier.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: PRE-MATCH WIN & PAR SCORE -->
+    <section id="tab-prematch" class="tab-pane">
+      <div class="grid-2">
+        
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title"><span>🏆</span> Match Setup</h2>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pre-team-1">Team 1</label>
+            <select class="form-select" id="pre-team-1"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pre-team-2">Team 2</label>
+            <select class="form-select" id="pre-team-2"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pre-venue">Match Venue</label>
+            <select class="form-select" id="pre-venue"></select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label" for="pre-toss-winner">Toss Winner</label>
+              <select class="form-select" id="pre-toss-winner"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pre-toss-decision">Elected To</label>
+              <select class="form-select" id="pre-toss-decision">
+                <option value="Bowl">Bowl First (Chase)</option>
+                <option value="Bat">Bat First (Defend)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pre-pitch">Pitch Condition</label>
+            <select class="form-select" id="pre-pitch">
+              <option value="Normal">Standard IPL Surface</option>
+              <option value="Batting">Flat / High-Scoring Belter</option>
+              <option value="Spin">Dry / Turning Track</option>
+              <option value="Pace">Grass / Seam & Bounce</option>
+            </select>
+          </div>
+
+          <button class="btn-primary btn-gold" onclick="predictPreMatch()">
+            <span>🏆</span> PREDICT MATCH OUTCOME & PAR SCORE
+          </button>
+        </div>
+
+        <!-- Pre Match Results Card -->
+        <div class="glass-card" id="pre-match-results" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><span>🤖</span> AI Pre-Match Intelligence</h3>
+            <span class="status-pill" id="pre-favorite-badge" style="background: rgba(255, 210, 0, 0.15); color: var(--accent-gold); border-color: rgba(255, 210, 0, 0.4);">
+              AI Favorite
+            </span>
+          </div>
+
+          <div class="win-prob-card">
+            <div class="win-prob-teams">
+              <span id="pre-t1-name" style="font-weight: 700; color: var(--accent-cyan);">Team 1</span>
+              <span id="pre-t2-name" style="font-weight: 700; color: var(--accent-gold);">Team 2</span>
+            </div>
+            <div class="win-prob-teams" style="margin-bottom: 8px;">
+              <span class="team-prob-pct" id="pre-t1-pct" style="color: var(--accent-cyan);">54.0%</span>
+              <span class="team-prob-pct" id="pre-t2-pct" style="color: var(--accent-gold);">46.0%</span>
+            </div>
+            <div class="dual-progress-bar">
+              <div class="bar-team-1" id="pre-bar-t1" style="width: 54%;"></div>
+              <div class="bar-team-2" id="pre-bar-t2" style="width: 46%;"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 16px; margin-top: 16px;">
+            <div class="metric-box">
+              <div class="metric-label">1st Innings Par Score</div>
+              <div class="metric-value" id="pre-par-1st">185 Runs</div>
+              <div class="metric-sub">Historical Stadium Average</div>
+            </div>
+            <div class="metric-box gold">
+              <div class="metric-label">2nd Innings Par Score</div>
+              <div class="metric-value" id="pre-par-2nd">174 Runs</div>
+              <div class="metric-sub">Average Chasing Score</div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="margin-top: 16px; background: rgba(8, 14, 28, 0.6);">
+            <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--accent-cyan);">🏟️ Venue & Toss Strategic Edge</h4>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;" id="pre-pitch-desc">
+              Good batting conditions with steady carry.
+            </p>
+            <p style="font-size: 13px; color: var(--accent-gold); font-weight: 600; margin-top: 4px;" id="pre-toss-stat">
+              55% Chasing Win Rate at this venue
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 3: PLAYER PERFORMANCE & FANTASY -->
+    <section id="tab-player" class="tab-pane">
+      <div class="grid-2">
+        
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title"><span>🌟</span> Player Selection</h2>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="player-select">Select Player</label>
+            <select class="form-select" id="player-select"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="player-opp-team">Opposition Bowling Attack</label>
+            <select class="form-select" id="player-opp-team"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="player-venue">Match Venue</label>
+            <select class="form-select" id="player-venue"></select>
+          </div>
+
+          <button class="btn-primary" onclick="predictPlayerPerformance()">
+            <span>⚡</span> GENERATE PLAYER PROJECTIONS
+          </button>
+        </div>
+
+        <!-- Player Projections Display -->
+        <div class="glass-card" id="player-profile-box" style="display: none;">
+          <div class="card-header">
+            <div>
+              <h2 id="p-name" style="font-size: 22px; font-weight: 800;">Virat Kohli</h2>
+              <span class="status-pill" id="p-role-badge" style="margin-top: 6px;">Top-order Batter</span>
+            </div>
+            <div style="text-align: right;">
+              <span id="p-team" style="font-weight: 700; color: var(--accent-cyan);">RCB</span>
+              <div id="p-form" style="font-size: 12px; color: var(--accent-gold);">Form: Excellent</div>
+            </div>
+          </div>
+
+          <!-- Hero Stats for Player -->
+          <div class="hero-metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">Projected Runs</div>
+              <div class="metric-value" id="p-proj-runs">44</div>
+              <div class="metric-sub" id="p-proj-boundaries">5 (4s) | 2 (6s)</div>
+            </div>
+            <div class="metric-box gold">
+              <div class="metric-label">Expected Strike Rate</div>
+              <div class="metric-value" id="p-proj-sr">142.5</div>
+              <div class="metric-sub">Venue Adjusted</div>
+            </div>
+            <div class="metric-box magenta">
+              <div class="metric-label">Dream11 / Fantasy Pts</div>
+              <div class="metric-value" id="p-fantasy-pts">65 Pts</div>
+              <div class="metric-sub">Impact Index</div>
+            </div>
+          </div>
+
+          <!-- Milestone Odds -->
+          <div class="glass-card" style="background: rgba(8, 14, 28, 0.6); margin-bottom: 16px;">
+            <h4 style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 12px;">🎯 Milestone Probabilities</h4>
+            <div class="grid-4">
+              <div style="text-align: center;">
+                <div style="font-size: 11px; color: var(--text-muted);">30+ Runs</div>
+                <div id="p-prob-30" style="font-size: 18px; font-family: var(--font-mono); font-weight: 800; color: var(--accent-green);">62%</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 11px; color: var(--text-muted);">50+ Runs</div>
+                <div id="p-prob-50" style="font-size: 18px; font-family: var(--font-mono); font-weight: 800; color: var(--accent-cyan);">34%</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 11px; color: var(--text-muted);">Century (100)</div>
+                <div id="p-prob-100" style="font-size: 18px; font-family: var(--font-mono); font-weight: 800; color: var(--accent-gold);">6.5%</div>
+              </div>
+              <div style="text-align: center;">
+                <div style="font-size: 11px; color: var(--text-muted);">2+ Wickets</div>
+                <div id="p-prob-2w" style="font-size: 18px; font-family: var(--font-mono); font-weight: 800; color: var(--accent-magenta);">0%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bowling & Radar -->
+          <div class="grid-2" style="gap: 16px;">
+            <div class="metric-box green">
+              <div class="metric-label">Projected Wickets</div>
+              <div class="metric-value" id="p-proj-wkts">—</div>
+              <div class="metric-sub" id="p-proj-econ">Econ: —</div>
+            </div>
+            <div class="chart-wrapper" style="height: 180px;">
+              <canvas id="playerRadarChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 4: BATTER VS BOWLER HEAD TO HEAD -->
+    <section id="tab-h2h" class="tab-pane">
+      <div class="glass-card" style="max-width: 900px; margin: 0 auto;">
+        <div class="card-header">
+          <h2 class="card-title"><span>⚔️</span> Batter vs Bowler Tactical Arena</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+          <div class="form-group">
+            <label class="form-label" for="h2h-batter">Select Batter</label>
+            <select class="form-select" id="h2h-batter"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="h2h-bowler">Select Bowler</label>
+            <select class="form-select" id="h2h-bowler"></select>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="analyzeHeadToHead()">
+          <span>⚔️</span> ANALYZE HEAD-TO-HEAD MATCHUP
+        </button>
+
+        <div id="h2h-result-box" style="display: none; margin-top: 24px;">
+          
+          <div class="matchup-container">
+            <div class="player-card">
+              <div class="player-avatar">🏏</div>
+              <div class="player-name" id="h2h-batter-name">Virat Kohli</div>
+              <div class="player-team">Batter</div>
+            </div>
+            <div class="vs-badge">VS</div>
+            <div class="player-card">
+              <div class="player-avatar">🎯</div>
+              <div class="player-name" id="h2h-bowler-name">Jasprit Bumrah</div>
+              <div class="player-team">Bowler</div>
+            </div>
+          </div>
+
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Historical Record</th>
+                <th>Tactical Insight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Balls Faced</td>
+                <td class="highlight" id="h2h-balls">98</td>
+                <td>Sample size</td>
+              </tr>
+              <tr>
+                <td>Runs Scored</td>
+                <td class="highlight" id="h2h-runs">140</td>
+                <td>Total runs off this bowler</td>
+              </tr>
+              <tr>
+                <td>Dismissals</td>
+                <td class="highlight" id="h2h-dismissals" style="color: var(--accent-red);">4</td>
+                <td>Times out to this bowler</td>
+              </tr>
+              <tr>
+                <td>Head-to-Head Strike Rate</td>
+                <td class="highlight" id="h2h-sr">142.8</td>
+                <td>Scoring rate against bowler</td>
+              </tr>
+              <tr>
+                <td>Dot Balls</td>
+                <td class="highlight" id="h2h-dots">42</td>
+                <td>Pressure balls</td>
+              </tr>
+              <tr>
+                <td>Boundaries</td>
+                <td class="highlight" id="h2h-boundaries">15 (4s) | 5 (6s)</td>
+                <td>Boundary conversion</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="glass-card" style="margin-top: 16px; background: rgba(8, 14, 28, 0.7); border-color: var(--border-glow);">
+            <h4 style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px;">🧠 AI Tactical Verdict</h4>
+            <p id="h2h-verdict" style="font-size: 14px; color: var(--text-primary); line-height: 1.5;">
+              High voltage battle between world-class players.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 5: MONTE CARLO MATCH SIMULATOR -->
+    <section id="tab-simulator" class="tab-pane">
+      <div class="grid-2">
+        
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title"><span>🎲</span> Simulator Setup</h2>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sim-team-1">Team 1</label>
+            <select class="form-select" id="sim-team-1"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sim-team-2">Team 2</label>
+            <select class="form-select" id="sim-team-2"></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sim-venue">Stadium Venue</label>
+            <select class="form-select" id="sim-venue"></select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label class="form-label" for="sim-toss-winner">Toss Winner</label>
+              <select class="form-select" id="sim-toss-winner"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sim-toss-decision">Decision</label>
+              <select class="form-select" id="sim-toss-decision">
+                <option value="Bowl">Bowl First</option>
+                <option value="Bat">Bat First</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="sim-count">Number of Simulations</label>
+            <select class="form-select" id="sim-count">
+              <option value="1000">1,000 Iterations (Recommended)</option>
+              <option value="2500">2,500 Iterations (High Precision)</option>
+            </select>
+          </div>
+
+          <button class="btn-primary" id="btn-run-sim" onclick="runSimulation()">
+            <span>🎲</span> RUN MONTE CARLO MATCH SIMULATION
+          </button>
+        </div>
+
+        <!-- Simulation Results Output -->
+        <div class="glass-card" id="sim-results-card" style="display: none;">
+          <div class="card-header">
+            <h3 class="card-title"><span>📊</span> 1,000 Simulation Results</h3>
+            <span class="status-pill" id="sim-potm" style="background: rgba(255, 210, 0, 0.15); color: var(--accent-gold); border-color: rgba(255, 210, 0, 0.4);">
+              POTM
+            </span>
+          </div>
+
+          <div class="win-prob-card">
+            <div class="win-prob-teams">
+              <span id="sim-t1-name" style="font-weight: 700; color: var(--accent-cyan);">Team 1</span>
+              <span id="sim-t2-name" style="font-weight: 700; color: var(--accent-gold);">Team 2</span>
+            </div>
+            <div class="win-prob-teams" style="margin-bottom: 8px;">
+              <span class="team-prob-pct" id="sim-t1-pct" style="color: var(--accent-cyan);">52.0%</span>
+              <span class="team-prob-pct" id="sim-t2-pct" style="color: var(--accent-gold);">48.0%</span>
+            </div>
+            <div class="dual-progress-bar">
+              <div class="bar-team-1" id="sim-bar-t1" style="width: 52%;"></div>
+              <div class="bar-team-2" id="sim-bar-t2" style="width: 48%;"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap: 16px; margin: 16px 0;">
+            <div class="metric-box">
+              <div class="metric-label">Simulated Innings 1 Avg</div>
+              <div class="metric-value" id="sim-avg-inn1">182 Runs</div>
+            </div>
+            <div class="metric-box gold">
+              <div class="metric-label">Simulated Innings 2 Avg</div>
+              <div class="metric-value" id="sim-avg-inn2">172 Runs</div>
+            </div>
+          </div>
+
+          <!-- Histogram of simulated scores -->
+          <div style="margin-top: 16px;">
+            <h4 style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px;">📈 1st Innings Score Distribution</h4>
+            <div class="chart-wrapper" style="height: 160px;">
+              <canvas id="simHistogramChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Ball-by-Ball Timeline Sample -->
+          <div style="margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h4 style="font-size: 13px; font-weight: 700; color: var(--accent-gold);">🏏 Sample Simulated Over-by-Over Timeline</h4>
+              <span id="sim-match-winner" style="font-size: 12px; color: var(--accent-green); font-weight: 700;">Result</span>
+            </div>
+            <div class="sim-timeline" id="sim-timeline-list"></div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 6: STADIUM PITCH REPORTS -->
+    <section id="tab-venues" class="tab-pane">
+      <div class="card-header" style="margin-bottom: 20px;">
+        <div>
+          <h2 class="card-title"><span>🏟️</span> IPL Stadium & Pitch Analytics</h2>
+          <p class="card-subtitle">Comprehensive historical data for all 12 major IPL venues</p>
+        </div>
+      </div>
+      <div class="venues-grid" id="venues-cards-grid"></div>
+    </section>
+
+  </div>
+
+  <!-- JavaScript Controller -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
