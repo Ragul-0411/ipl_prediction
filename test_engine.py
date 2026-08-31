@@ -146,3 +146,7 @@ def test_fastapi_endpoints():
     assert "score_prediction" in data
     assert "win_probability" in data
     assert "wicket_prediction" in data
+
+
+if __name__ == "__main__":
+    pytest.main(["-v", __file__])
